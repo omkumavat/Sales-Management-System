@@ -12,6 +12,8 @@ export async function getCustomers(page = 1, limit = 10, search = "") {
 
     if (search) {
         const isNumber = /^[0-9]+$/.test(search);
+        console.log(search);
+        
 
         if (isNumber) {
             query = query.ilike("phone_number", `%${search}%`);

@@ -26,7 +26,7 @@ export const searchCustomers = async ({ page = 1, search = "", filters = {}, sor
 
     filters = convertFilters(filters);
     // console.log(filters);
-console.log(search);
+    console.log(search);
 
     const isNumber = /^[0-9]+$/.test(search);
     let column;
@@ -35,14 +35,14 @@ console.log(search);
 
       column = "Phone_Number";
     } else {
-       console.log(search);
+      console.log(search);
       column = "Customer_Name";
     }
 
     let query = supabase.from('customers').select('*', { count: 'exact' });
 
     // console.log(search);
-    
+
     if (search) {
       query = query.ilike(column, `%${search}%`);
     }
