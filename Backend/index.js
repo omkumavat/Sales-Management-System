@@ -41,8 +41,5 @@ app.use("/server/search", Search);
 import Customers from "./Routes/Customers.js";
 app.use("/server/customers", Customers);
 
-// app.listen(4000, () => {
-//   console.log("app is listening on port 4000");
-// });
 app.listen(3000, () => console.log("Server running on port 3000"));
 // export default app;

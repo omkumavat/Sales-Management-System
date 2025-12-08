@@ -68,7 +68,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             </div>
             <div>
               <h2 className="font-semibold text-sm">Vault</h2>
-              <p className="text-xs text-gray-400">Aniweg Yadav</p>
+              <p className="text-xs text-gray-400">John Doe</p>
             </div>
           </div>
           <button

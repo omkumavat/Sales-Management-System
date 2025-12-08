@@ -4,6 +4,7 @@ import Header from './components/Header';
 import FilterBar from './components/FilterBar';
 import StatsCards from './components/StatsCards';
 import DataTable from './components/DataTable';
+import { Toaster } from "react-hot-toast";
 
 function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -17,12 +18,14 @@ function App() {
     "Payment Method": "",
     "Date": ""
   });
-  const [sortBy, setSortBy] = useState("All"); // default sort
+  const [sortBy, setSortBy] = useState("All"); 
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   return (
+    
     <div className="flex h-screen bg-gray-100 overflow-hidden">
+       <Toaster position="top-right" />
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
       <div className="flex-1 flex flex-col overflow-hidden">

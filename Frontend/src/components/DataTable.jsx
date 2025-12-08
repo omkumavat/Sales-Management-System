@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Copy } from "lucide-react";
+import toast from "react-hot-toast";
 
 const DataTable = ({ searchQuery, filters, sortBy }) => {
   const [customers, setCustomers] = useState([]);
@@ -8,7 +10,6 @@ const DataTable = ({ searchQuery, filters, sortBy }) => {
 
   const tableTopRef = useRef(null);
 
-  // ⬅ Backend API call
   const fetchCustomers = async (page, query = "") => {
     try {
       setLoading(true);
@@ -64,9 +65,9 @@ const DataTable = ({ searchQuery, filters, sortBy }) => {
     }
   };
 
-  // ⬅ Debounce search input
+
   useEffect(() => {
-    setCurrentPage(1); // reset to page 1 whenever search query changes
+    setCurrentPage(1);
     const delayDebounce = setTimeout(() => {
       fetchCustomers(1, searchQuery);
     }, 300);
@@ -75,7 +76,7 @@ const DataTable = ({ searchQuery, filters, sortBy }) => {
   }, [searchQuery]);
 
   useEffect(() => {
-    setCurrentPage(1); // reset to page 1 whenever filters or sort change
+    setCurrentPage(1);
     fetchCustomers(1, searchQuery);
   }, [filters, sortBy]);
 
@@ -83,7 +84,6 @@ const DataTable = ({ searchQuery, filters, sortBy }) => {
     fetchCustomers(currentPage, searchQuery);
   }, [currentPage]);
 
-  // ⬅ Pagination logic
   const renderPagination = () => {
     const pages = [];
     const maxVisiblePages = 5;
@@ -107,9 +107,9 @@ const DataTable = ({ searchQuery, filters, sortBy }) => {
     <div className="bg-white relative">
       <div ref={tableTopRef}></div>
 
-      {/* Loader */}
+
       {loading && (
-        <div className="absolute inset-0 bg-white bg-opacity-50 flex items-center justify-center z-10">
+        <div className="absolute inset-0 bg-white bg-opacity-50 flex justify-center z-10">
           <div className="w-12 h-12 border-4 border-blue-500 border-dashed rounded-full animate-spin"></div>
         </div>
       )}
@@ -145,7 +145,20 @@ const DataTable = ({ searchQuery, filters, sortBy }) => {
                 <td className="px-4 py-4">{row.Date}</td>
                 <td className="px-4 py-4">{row["Customer ID"]}</td>
                 <td className="px-4 py-4">{row["Customer_Name"]}</td>
-                <td className="px-4 py-4">{row["Phone_Number"]}</td>
+                <td className="px-4 py-4 flex items-center space-x-2">
+                  <span>{row["Phone_Number"]}</span>
+
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(row["Phone_Number"]);
+                      toast.success("Phone number copied!");
+                    }}
+                    className="cursor-pointer text-gray-500 hover:text-gray-800"
+                  >
+                    <Copy className="w-4 h-4" />
+                  </button>
+                </td>
+
                 <td className="px-4 py-4">{row.Gender}</td>
                 <td className="px-4 py-4">{row.Age}</td>
                 <td className="px-4 py-4">{row["Product Category"]}</td>
@@ -156,7 +169,7 @@ const DataTable = ({ searchQuery, filters, sortBy }) => {
         </table>
       </div>
 
-      {/* Pagination */}
+
       {totalPages > 1 && (
         <div className="px-4 py-3 flex items-center justify-center border-t border-gray-200 sm:px-6">
           <nav className="flex items-center space-x-2 mt-3 mb-3" aria-label="Pagination">

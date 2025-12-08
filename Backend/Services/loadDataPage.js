@@ -36,7 +36,7 @@ export async function getCustomers(page = 1, limit = 10, search = "") {
 export const getStats = async () => {
     try {
         const { data, error } = await supabase
-            .from('customers') // your table name
+            .from('customers') 
             .select(`
         Quantity,
         "Total Amount",
@@ -65,19 +65,18 @@ export const getStats = async () => {
 
 export const fetchFilterOptions = async () => {
   try {
-    // Use exact column names, quoted if they have spaces
+
     const columns = ['"Customer Region"', 'Gender', '"Product Category"', 'Tags', '"Payment Method"','"Date"'];
     const options = {};
 
     for (const col of columns) {
       const { data, error } = await supabase
-        .from('customers')       // Make sure table name is correct
+        .from('customers')      
         .select(col)
         .neq(col, null);
 
       if (error) throw error;
 
-      // Remove quotes for JS key
       const key = col.replace(/"/g, '');
       options[key] = [...new Set(data.map(d => d[key]))];
     }

@@ -43,7 +43,6 @@ export const searchCustomers = async ({ page = 1, search = "", filters = {}, sor
       query = query.ilike(column, `%${search}%`);
     }
 
-    // Apply filters
     if (filters.region) query = query.eq('Customer Region', filters.region);
     if (filters.gender) query = query.eq('Gender', filters.gender);
     if (filters.ageRange) {
@@ -55,7 +54,6 @@ export const searchCustomers = async ({ page = 1, search = "", filters = {}, sor
     if (filters.paymentMethod) query = query.eq('Payment Method', filters.paymentMethod);
     if (filters.date) query = query.eq('Date', filters.date);
 
-    // Apply sorting
     if (sort && sort !== "All") {
       const map = sortMap[sort];
 
