@@ -7,7 +7,7 @@ const FilterBar = ({ filters, setFilters, sortBy, setSortBy }) => {
   useEffect(() => {
     const fetchOptions = async () => {
       try {
-        const res = await fetch('http://localhost:3000/server/customers/filters/options');
+        const res = await fetch('https://sales-management-system-backend-iota.vercel.app/server/customers/filters/options');
         const data = await res.json();
         console.log(data);
 

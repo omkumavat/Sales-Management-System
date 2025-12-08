@@ -10,7 +10,7 @@ const StatsCards = () => {
   useEffect(() => {
     const fetchStats = async () => {  
       try {
-        const res = await fetch('http://localhost:3000/server/customers/stats'); // your API endpoint
+        const res = await fetch('https://sales-management-system-backend-iota.vercel.app/server/customers/stats'); // your API endpoint
         if (!res.ok) throw new Error('Failed to fetch stats');
 
         const data = await res.json();

@@ -35,8 +35,8 @@ const DataTable = ({ searchQuery, filters, sortBy }) => {
 
 
       let url = (hasFilters || hasSearch || sortBy != "All")
-        ? `http://localhost:3000/server/search/fetch?query=${query}&page=${page}`
-        : `http://localhost:3000/server/customers/fetch?page=${page}`;
+        ? `https://sales-management-system-backend-iota.vercel.app/server/search/fetch?query=${query}&page=${page}`
+        : `https://sales-management-system-backend-iota.vercel.app/server/customers/fetch?page=${page}`;
 
       const res = await fetch(url);
       const json = await res.json();
