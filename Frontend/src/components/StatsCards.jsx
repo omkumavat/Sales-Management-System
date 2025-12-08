@@ -1,22 +1,49 @@
+import { useEffect, useState } from "react";
+
 const StatsCards = () => {
+  const [statsData, setStatsData] = useState({
+    totalUnits: 0,
+    totalRevenue: 0,
+    totalDiscount: 0
+  });
+
+  useEffect(() => {
+    const fetchStats = async () => {  
+      try {
+        const res = await fetch('http://localhost:3000/server/customers/stats'); // your API endpoint
+        if (!res.ok) throw new Error('Failed to fetch stats');
+
+        const data = await res.json();
+
+        // expected response:
+        // { totalUnits: number, totalRevenue: number, totalDiscount: number }
+        setStatsData(data)
+      } catch (err) {
+        console.error('Error fetching stats:', err);
+        return { totalUnits: 0, totalRevenue: 0, totalDiscount: 0 };
+      }
+    };
+   fetchStats()
+  }, []);
+
   const stats = [
     {
       label: 'Total units sold',
-      value: '5000',
+      value: statsData?.totalUnits,
       bgColor: 'bg-blue-50',
       textColor: 'text-blue-700',
       borderColor: 'border-blue-200'
     },
     {
-      label: 'Total revenue left',
-      value: '$125,000',
+      label: 'Total revenue',
+      value: `$${statsData?.totalRevenue.toLocaleString()}`,
       bgColor: 'bg-green-50',
       textColor: 'text-green-700',
       borderColor: 'border-green-200'
     },
     {
       label: 'Total Discount',
-      value: '$15,000',
+      value: `$${statsData?.totalDiscount.toLocaleString()}`,
       bgColor: 'bg-yellow-50',
       textColor: 'text-yellow-700',
       borderColor: 'border-yellow-200',

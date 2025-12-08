@@ -1,55 +1,64 @@
-import { useState } from 'react';
+import { useState } from "react";
+import {
+  LayoutDashboard,
+  Link as LinkIcon,
+  Package,
+  Settings,
+  FileText,
+  ChevronDown,
+  CircleDot,
+} from "lucide-react";
 
 const Sidebar = ({ isOpen, setIsOpen }) => {
-  const [activeMenu, setActiveMenu] = useState('dashboard');
+  const [activeMenu, setActiveMenu] = useState("dashboard");
   const [expandedMenus, setExpandedMenus] = useState({});
 
   const toggleSubmenu = (menu) => {
-    setExpandedMenus(prev => ({
+    setExpandedMenus((prev) => ({
       ...prev,
-      [menu]: !prev[menu]
+      [menu]: !prev[menu],
     }));
   };
 
   const menuItems = [
-    { id: 'dashboard', name: 'Dashboard', icon: '📊', hasSubmenu: false },
-    { id: 'nexus', name: 'Nexus', icon: '🔗', hasSubmenu: false },
+    { id: "dashboard", name: "Dashboard", icon: <LayoutDashboard size={18} />, hasSubmenu: false },
+    { id: "nexus", name: "Nexus", icon: <LinkIcon size={18} />, hasSubmenu: false },
     {
-      id: 'pre-order',
-      name: 'Pre-order',
-      icon: '📦',
+      id: "pre-order",
+      name: "Pre-order",
+      icon: <Package size={18} />,
       hasSubmenu: true,
       submenu: [
-        { id: 'active', name: 'Active' },
-        { id: 'booked', name: 'Booked' },
-        { id: 'closed', name: 'Closed' }
-      ]
+        { id: "active", name: "Active" },
+        { id: "booked", name: "Booked" },
+        { id: "closed", name: "Closed" },
+      ],
     },
-    { id: 'services', name: 'Services', icon: '⚙️', hasSubmenu: false },
+    { id: "services", name: "Services", icon: <Settings size={18} />, hasSubmenu: false },
     {
-      id: 'invoices',
-      name: 'Invoices',
-      icon: '📄',
+      id: "invoices",
+      name: "Invoices",
+      icon: <FileText size={18} />,
       hasSubmenu: true,
       submenu: [
-        { id: 'proforma', name: 'Proforma Invoices' },
-        { id: 'final', name: 'Final Invoices' }
-      ]
-    }
+        { id: "proforma", name: "Proforma Invoices" },
+        { id: "final", name: "Final Invoices" },
+      ],
+    },
   ];
 
   return (
     <>
       <div
         className={`fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden transition-opacity ${
-          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
         onClick={() => setIsOpen(false)}
       />
 
       <div
         className={`fixed lg:static inset-y-0 left-0 z-30 w-64 bg-gray-900 text-white flex flex-col transform transition-transform duration-300 ease-in-out ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div className="flex items-center justify-between p-4 border-b border-gray-800">
@@ -76,24 +85,26 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
               <button
                 onClick={() => {
                   setActiveMenu(item.id);
-                  if (item.hasSubmenu) {
-                    toggleSubmenu(item.id);
-                  }
+                  if (item.hasSubmenu) toggleSubmenu(item.id);
                 }}
                 className={`w-full flex items-center justify-between px-4 py-3 text-sm transition-colors ${
                   activeMenu === item.id
-                    ? 'bg-gray-800 text-white border-r-4 border-blue-500'
-                    : 'text-gray-400 hover:bg-gray-800 hover:text-white'
+                    ? "bg-gray-800 text-white border-r-4 border-blue-500"
+                    : "text-gray-400 hover:bg-gray-800 hover:text-white"
                 }`}
               >
                 <div className="flex items-center space-x-3">
-                  <span className="text-lg">{item.icon}</span>
+                  <span>{item.icon}</span>
                   <span>{item.name}</span>
                 </div>
+
                 {item.hasSubmenu && (
-                  <span className={`transform transition-transform ${expandedMenus[item.id] ? 'rotate-180' : ''}`}>
-                    ▼
-                  </span>
+                  <ChevronDown
+                    size={16}
+                    className={`transition-transform ${
+                      expandedMenus[item.id] ? "rotate-180" : ""
+                    }`}
+                  />
                 )}
               </button>
 
@@ -105,11 +116,11 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                       onClick={() => setActiveMenu(subItem.id)}
                       className={`w-full flex items-center px-12 py-2 text-sm transition-colors ${
                         activeMenu === subItem.id
-                          ? 'bg-gray-800 text-white'
-                          : 'text-gray-400 hover:bg-gray-800 hover:text-white'
+                          ? "bg-gray-800 text-white"
+                          : "text-gray-400 hover:bg-gray-800 hover:text-white"
                       }`}
                     >
-                      <span className="mr-2">◦</span>
+                      <CircleDot size={12} className="mr-2" />
                       {subItem.name}
                     </button>
                   ))}

@@ -1,16 +1,21 @@
-import mongoose from "mongoose";
+// /configs/supabaseClient.js
+import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
 dotenv.config();
+export let supabase = null;
 
-const connectDB = async () => {
-  try {
-    const mongoURI = process.env.mongo_url;
-    await mongoose.connect(mongoURI, { useNewUrlParser: true, useUnifiedTopology: true });
-    console.log("Database is connected!!!");
-  } catch (error) {
-    console.error("Error connecting to the database: ", error);
-    process.exit(1); // Exit the process with failure
+export const connectSupabase = () => {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.error(" Missing Supabase environment variables.");
+    process.exit(1);
+  }
+
+  if (!supabase) {
+    supabase = createClient(
+      process.env.SUPABASE_URL,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    );
+    console.log(" Supabase connected successfully.");
   }
 };
 
-export default connectDB;

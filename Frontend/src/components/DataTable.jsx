@@ -1,59 +1,102 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
-const DataTable = () => {
+const DataTable = ({ searchQuery, filters, sortBy }) => {
+  const [customers, setCustomers] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 10;
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(false);
 
-  const sampleData = Array.from({ length: 50 }, (_, i) => ({
-    transactionId: `${1234567 + i}`,
-    date: '2023-09-26',
-    customerId: 'CUST12016',
-    customerName: 'Neha Yadav',
-    phone: '+91 9123456789',
-    gender: 'Female',
-    age: 25,
-    productCategory: 'Clothing',
-    quantity: '01'
-  }));
+  const tableTopRef = useRef(null);
 
-  const totalPages = Math.ceil(sampleData.length / rowsPerPage);
-  const startIndex = (currentPage - 1) * rowsPerPage;
-  const endIndex = startIndex + rowsPerPage;
-  const currentData = sampleData.slice(startIndex, endIndex);
+  // ⬅ Backend API call
+  const fetchCustomers = async (page, query = "") => {
+    try {
+      setLoading(true);
 
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
+      const cleanFilters = Object.fromEntries(
+        Object.entries(filters).filter(([_, value]) => value !== "" && value !== null)
+      );
+
+      const hasSearch = searchQuery.trim() !== "";
+      const hasFilters = Object.keys(cleanFilters).length > 0;
+      console.log(hasSearch, hasFilters, sortBy);
+
+
+
+      const query = new URLSearchParams({
+        page,
+        search: searchQuery || "",
+        ...cleanFilters,
+        sort: sortBy
+      }).toString();
+
+      // console.log(query);
+
+
+      let url = (hasFilters || hasSearch || sortBy != "All")
+        ? `http://localhost:3000/server/search/fetch?query=${query}&page=${page}`
+        : `http://localhost:3000/server/customers/fetch?page=${page}`;
+
+      const res = await fetch(url);
+      const json = await res.json();
+
+      // const data = (hasFilters || hasSearch) ? json?.data?.data || [] : json?.records || [];
+      // const pages = (hasFilters || hasSearch) ? json?.data?.totalPages || 1 : json?.totalPages || 1;
+
+      console.log(json);
+
+      const data = json?.records || [];
+      const pages = json?.totalPages || 1;
+
+      console.log(data, pages);
+
+
+      setCustomers(data);
+      setTotalPages(pages);
+
+      tableTopRef.current?.scrollIntoView({ behavior: "smooth" });
+    } catch (err) {
+      console.error(err);
+      setCustomers([]);
+      setTotalPages(1);
+    } finally {
+      setLoading(false);
+    }
   };
 
+  // ⬅ Debounce search input
+  useEffect(() => {
+    setCurrentPage(1); // reset to page 1 whenever search query changes
+    const delayDebounce = setTimeout(() => {
+      fetchCustomers(1, searchQuery);
+    }, 300);
+
+    return () => clearTimeout(delayDebounce);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1); // reset to page 1 whenever filters or sort change
+    fetchCustomers(1, searchQuery);
+  }, [filters, sortBy]);
+
+  useEffect(() => {
+    fetchCustomers(currentPage, searchQuery);
+  }, [currentPage]);
+
+  // ⬅ Pagination logic
   const renderPagination = () => {
     const pages = [];
     const maxVisiblePages = 5;
 
     if (totalPages <= maxVisiblePages) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
-      }
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
     } else {
       if (currentPage <= 3) {
-        for (let i = 1; i <= 4; i++) {
-          pages.push(i);
-        }
-        pages.push('...');
-        pages.push(totalPages);
+        pages.push(1, 2, 3, 4, "...", totalPages);
       } else if (currentPage >= totalPages - 2) {
-        pages.push(1);
-        pages.push('...');
-        for (let i = totalPages - 3; i <= totalPages; i++) {
-          pages.push(i);
-        }
+        pages.push(1, "...", totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
       } else {
-        pages.push(1);
-        pages.push('...');
-        for (let i = currentPage - 1; i <= currentPage + 1; i++) {
-          pages.push(i);
-        }
-        pages.push('...');
-        pages.push(totalPages);
+        pages.push(1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages);
       }
     }
 
@@ -61,127 +104,109 @@ const DataTable = () => {
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-white relative">
+      <div ref={tableTopRef}></div>
+
+      {/* Loader */}
+      {loading && (
+        <div className="absolute inset-0 bg-white bg-opacity-50 flex items-center justify-center z-10">
+          <div className="w-12 h-12 border-4 border-blue-500 border-dashed rounded-full animate-spin"></div>
+        </div>
+      )}
+
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
+        <table className="min-w-full divide-y divide-gray-200 table-fixed">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Transaction ID
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Date
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Customer ID
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Customer name
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Phone Number
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Gender
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Age
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Product Category
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Quantity
-              </th>
+              <th className="px-4 py-3 text-left">Transaction ID</th>
+              <th className="px-4 py-3 text-left">Date</th>
+              <th className="px-4 py-3 text-left">Customer ID</th>
+              <th className="px-4 py-3 text-left">Customer Name</th>
+              <th className="px-4 py-3 text-left">Phone</th>
+              <th className="px-4 py-3 text-left">Gender</th>
+              <th className="px-4 py-3 text-left">Age</th>
+              <th className="px-4 py-3 text-left">Product Category</th>
+              <th className="px-4 py-3 text-left">Quantity</th>
             </tr>
           </thead>
+
           <tbody className="bg-white divide-y divide-gray-200">
-            {currentData.map((row, index) => (
-              <tr key={index} className="hover:bg-gray-50 transition-colors">
-                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                  {row.transactionId}
+            {customers.length === 0 && !loading && (
+              <tr>
+                <td colSpan={9} className="px-4 py-4 text-center text-gray-500">
+                  No records found.
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
-                  {row.date}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                  {row.customerId}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                  {row.customerName}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
-                  <div className="flex items-center space-x-2">
-                    <span>{row.phone}</span>
-                    <button className="text-gray-400 hover:text-gray-600">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                      </svg>
-                    </button>
-                  </div>
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
-                  {row.gender}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
-                  {row.age}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
-                  {row.productCategory}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900 font-medium">
-                  {row.quantity}
-                </td>
+              </tr>
+            )}
+
+            {customers.map((row, index) => (
+              <tr key={index} className="hover:bg-gray-50">
+                <td className="px-4 py-4">{row["Transaction ID"]}</td>
+                <td className="px-4 py-4">{row.Date}</td>
+                <td className="px-4 py-4">{row["Customer ID"]}</td>
+                <td className="px-4 py-4">{row["Customer_Name"]}</td>
+                <td className="px-4 py-4">{row["Phone_Number"]}</td>
+                <td className="px-4 py-4">{row.Gender}</td>
+                <td className="px-4 py-4">{row.Age}</td>
+                <td className="px-4 py-4">{row["Product Category"]}</td>
+                <td className="px-4 py-4 font-medium">{row.Quantity}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <div className="px-4 py-3 flex items-center justify-center border-t border-gray-200 sm:px-6">
-        <nav className="flex items-center space-x-2">
-          <button
-            onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-            disabled={currentPage === 1}
-            className={`px-3 py-1 rounded ${
-              currentPage === 1
-                ? 'text-gray-400 cursor-not-allowed'
-                : 'text-gray-700 hover:bg-gray-100'
-            }`}
-          >
-            ‹
-          </button>
-
-          {renderPagination().map((page, index) => (
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="px-4 py-3 flex items-center justify-center border-t border-gray-200 sm:px-6">
+          <nav className="flex items-center space-x-2 mt-3 mb-3" aria-label="Pagination">
             <button
-              key={index}
-              onClick={() => typeof page === 'number' && handlePageChange(page)}
-              disabled={page === '...'}
-              className={`px-3 py-1 rounded min-w-[2rem] ${
-                page === currentPage
-                  ? 'bg-blue-600 text-white'
-                  : page === '...'
-                  ? 'text-gray-400 cursor-default'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+              className="cursor-pointer px-3 py-1 rounded text-gray-700 hover:bg-gray-100 disabled:text-gray-400"
             >
-              {page}
+              ⏮ First
             </button>
-          ))}
+            <button
+              onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+              disabled={currentPage === 1}
 
-          <button
-            onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
-            disabled={currentPage === totalPages}
-            className={`px-3 py-1 rounded ${
-              currentPage === totalPages
-                ? 'text-gray-400 cursor-not-allowed'
-                : 'text-gray-700 hover:bg-gray-100'
-            }`}
-          >
-            ›
-          </button>
-        </nav>
-      </div>
+              className="px-3 py-1 rounded text-gray-700 hover:bg-gray-100 disabled:text-gray-400 cursor-pointer"
+            >
+              ‹
+            </button>
+            {renderPagination().map((page, i) => (
+              <button
+                key={i}
+                onClick={() => typeof page === "number" && setCurrentPage(page)}
+                disabled={page === "..."}
+                className={`cursor-pointer px-3 py-1 rounded min-w-[2rem] ${page === currentPage
+                  ? "bg-blue-600 text-white"
+                  : page === "..."
+                    ? "text-gray-400 cursor-default"
+                    : "text-gray-700 hover:bg-gray-100"
+                  }`}
+              >
+                {page}
+              </button>
+            ))}
+            <button
+              onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+              disabled={currentPage === totalPages}
+              className="cursor-pointer px-3 py-1 rounded text-gray-700 hover:bg-gray-100 disabled:text-gray-400"
+            >
+              ›
+            </button>
+            <button
+              onClick={() => setCurrentPage(totalPages)}
+              disabled={currentPage === totalPages}
+              className="cursor-pointer px-3 py-1 rounded text-gray-700 hover:bg-gray-100 disabled:text-gray-400"
+            >
+              Last ⏭
+            </button>
+          </nav>
+        </div>
+      )}
     </div>
   );
 };
