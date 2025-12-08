@@ -15,7 +15,7 @@ app.use(express.urlencoded({ extended: true }));
 dotenv.config();
 // connectDB();
 
-// Example test route
+import { supabase } from "./Database/database.js";
 app.get("/test", async (req, res) => {
   const { data, error } = await supabase.from("customers").select("*").limit(1);
 
