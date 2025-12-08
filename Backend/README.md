@@ -89,6 +89,25 @@ SUPABASE_KEY=your_service_role_key
 npm start
 ```
 
+### 5. Folder Structure
+```bash
+Backend/
+ ├── Controller/
+ │    ├── loadDataPage.js
+ │    ├── Search.js
+ ├── Database/
+ │    ├── database.js
+ ├── Routes/
+ │    ├── Customer.js
+ │    ├── Search.js
+ ├── Services/
+ │    ├── loadDataPage.js
+ │    ├── Search.js
+ │
+ ├── index.js
+ └── .env
+```
+
 ## 5. API Endpoints
 
 | Method | Endpoint                         | Description           |
@@ -97,4 +116,5 @@ npm start
 | GET    | `/search/fetch?query=John`       | Search, Filter and Sort |
 | GET    | `/customers/filters/options`     | Filter Options        |
 | GET    | `/customers/stats`               | Stats Cards           |
+
 
