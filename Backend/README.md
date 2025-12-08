@@ -94,6 +94,7 @@ npm start
 | Method | Endpoint                         | Description           |
 |--------|----------------------------------|-----------------------|
 | GET    | `/customers/fetch?page=1`        | Paginated customer list|
-| GET    | `/customers/search?query=John`   | Search, Filter and Sort |
+| GET    | `/search/fetch?query=John`       | Search, Filter and Sort |
 | GET    | `/customers/filters/options`     | Filter Options        |
 | GET    | `/customers/stats`               | Stats Cards           |
+
