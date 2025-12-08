@@ -26,12 +26,16 @@ export const searchCustomers = async ({ page = 1, search = "", filters = {}, sor
 
     filters = convertFilters(filters);
     // console.log(filters);
+console.log(search);
 
     const isNumber = /^[0-9]+$/.test(search);
     let column;
     if (isNumber) {
+      console.log(search);
+
       column = "Phone_Number";
     } else {
+       console.log(search);
       column = "Customer_Name";
     }
 
